@@ -1,156 +1,251 @@
 #include<cstdio>
 #include<iostream>
 #include<string>
+#include <limits>
 using namespace std;
 
 const int LEN = 1004;
-int a[LEN], b[LEN], c[LEN],d[LEN];
+using BigMeowInt = int[LEN];
 
-void clear(int a[]) {
-	for (int i = 0; i < LEN; i++) a[i] = 0;
-}
-void read(int a[]) {
-	string A;
-	cin >> A;
-	int len = A.length();
-	for (int i = len - 1, j = 0; i >= 0; i--, j++)
-		a[j] = A[i] - '0';
-}
-void print(int a[]) {
-	int i;
-	for (i = LEN - 1; i >= 1; i--)
-		if (a[i] != 0)
-			break;
-	for (; i >= 0; i--) cout << a[i];
-}
-void add(int a[],int b[],int c[]) {
-	clear(c);
-	for (int i = 0; i < LEN - 1; i++) {
-		c[i] += a[i] + b[i];
-		if (c[i] >= 10) {
-			c[i + 1] += c[i]/10;
-			c[i] %= 10;
-		}
-	}
-}
-void sub(int a[], int b[], int c[]) {
-	clear(c);
-	for (int i = 0; i < LEN - 1; i++) {
-		c[i] += a[i] - b[i];
-		if (c[i] < 0) {
-			c[i + 1] -= 1;
-			c[i] += 10;
-		}
-	}
-}
-void mul(int a[], int b[], int c[]) {
-	clear(c);
-	for (int i = 0; i < LEN - 1; i++) {
-		for (int j = 0; j <= i; j++)
-			c[i] += a[j] * b[i - j];
-		if (c[i] >= 10) {
-			c[i + 1] += c[i] / 10;
-			c[i] %= 10;
-		}
-	}
-}
-bool greater_eq(int a[], int b[], int last_dg, int len) {
-	if (a[last_dg + len] != 0) return true;
-	for (int i = len - 1; i >= 0; i--) {
-		if (a[last_dg + i] > b[i]) return true;
-		if (a[last_dg + i] < b[i]) return false;
-	}return true;
-}
-void div(int a[], int b[], int c[], int d[]) {
-	clear(c);
-	clear(d);
-	int la, lb;
-	for (la = LEN - 1; la > 0; la--)
-		if (a[la - 1] != 0) break;
-	for (lb = LEN - 1; lb > 0; lb--)
-		if (b[lb - 1] != 0) break;
-	if (lb == 0) {
-		puts("> <");
-		return;
-	}
-	for (int i = 0; i < la; i++) d[i] = a[i];
-	for (int i = la - lb; i >= 0; i--) {
-		while (greater_eq(d, b, i, lb)) {
-			for (int j = 0; j < lb; j++) {
-				d[i + j] -= b[j];
-				if (d[i + j] < 0) {
-					d[i + j + 1] -= 1;
-					d[i + j] += 10;
-				}
-			}c[i] += 1;
-		}
-	}
+//TODO : negative
+BigMeowInt a, b, c, d;
+
+void clear(BigMeowInt bi) {
+    for (int i = 0; i < LEN; i++) bi[i] = 0;
 }
 
-int main()
-{
-	for (int i = 1; i <= 20; i++)
-		cout << " ";
-	cout << "»¶Ó­Ê¹ÓÃÎíÔÂÐ´µÄµÚÒ»Ì¨bug³¬¶àµÄÉXÉm¼ÆËãÆ÷QAQ";
-	for (int i = 1; i <= 20; i++)
-		cout << " ";
-	cout <<'\n'<<'\n' << "1.¼Ó·¨ÔËËã" << '\n';
-	cout << "2.¼õ·¨ÔËËã"<<'\n'<<"3.³Ë·¨ÔËËã"<<'\n'<<"4.³ý·¨ÔËËã\n";
-	int an;
-	cin >> an;
-	if (an < 1 || an>4) cout << "qaq¹¦ÄÜ»¹Î´¿ª·¢qaq";
-	switch (an) {
-	    case 1:
-			cout << "ÇëÊäÈë¼ÓÊýÒ»"<<'\n';
-			read(a);
-			cout << "ÇëÊäÈë¼ÓÊý¶þ"<<'\n';
-			read(b);
-			add(a, b, c);
-			print(a);
-			cout << '+';
-			print(b);
-			cout << '=';
-			print(c);
-			cout << '\n';
-			break;
-		case 2:
-			cout << "ÇëÊäÈë±»¼õÊý" << '\n';
-			read(a);
-			cout << "ÇëÊäÈë¼õÊý" << '\n';
-			read(b);
-			sub(a, b, c);
-			print(a);
-			cout << '-';
-			print(b);
-			cout << '=';
-			print(c);
-			break;
-		case 3:
-			cout << "ÇëÊäÈë³ËÊýÒ»" << '\n';
-			read(a);
-			cout << "ÇëÊäÈë³ËÊý¶þ" << '\n';
-			read(b);
-			mul(a, b, c);
-			print(a);
-			cout << '*';
-			print(b);
-			cout << '=';
-			print(c);
-			break;
-		case 4:
-			cout << "ÇëÊäÈë±»³ýÊý" << '\n';
-			read(a);
-			cout << "ÇëÊäÈë³ýÊý" << '\n';
-			read(b);
-			div(a, b, c, d);
-			print(a);
-			cout << '/';
-			print(b);
-			cout << '=';
-			print(c);
-			cout << ".....";
-			print(d);
-			break;
-	}
-	return 0;
+bool validate_input(const string& s) {
+    if (s.empty()) return false;
+    for (char c : s) {
+        if (!isdigit(c)) return false;
+    }
+    return true;
+}
+
+void read(BigMeowInt arr) {
+    string input;
+    cin >> input;
+    
+    if (!validate_input(input)) {
+        cout << "é”™è¯¯ï¼šè¾“å…¥å¿…é¡»ä¸ºçº¯æ•°å­—ï¼" << endl;
+        clear(arr);
+        return;
+    }
+    
+    size_t start = input.find_first_not_of('0');
+    if (start == string::npos) {
+        clear(arr); 
+        return;
+    }
+    input = input.substr(start);
+    
+    int len = input.length();
+    for (int i = len - 1, j = 0; i >= 0; i--, j++)
+        arr[j] = input[i] - '0';
+}
+
+void print(BigMeowInt bi) {
+    int i;
+    for (i = LEN - 1; i >= 1; i--)
+        if (bi[i] != 0)
+            break;
+
+	if (i < 0) {
+        cout << "0";
+        return;
+    }
+	
+    for (; i >= 0; i--) cout << bi[i];
+}
+
+int compare(BigMeowInt a, BigMeowInt b) {
+    for (int i = LEN - 1; i >= 0; i--) {
+        if (a[i] > b[i]) return 1;
+        if (a[i] < b[i]) return -1;
+    }
+    return 0;
+}
+
+void add(BigMeowInt a, BigMeowInt b, BigMeowInt result) {
+    clear(result);
+    for (int i = 0; i < LEN - 1; i++) {
+        result[i] += a[i] + b[i];
+        if (result[i] >= 10) {
+            result[i + 1] += result[i] / 10;
+            result[i] %= 10;
+        }
+    }
+}
+
+void sub(BigMeowInt a, BigMeowInt b, BigMeowInt result) {
+    clear(result);
+    for (int i = 0; i < LEN - 1; i++) {
+        result[i] += a[i] - b[i];
+        if (result[i] < 0) {
+            result[i + 1] -= 1;
+            result[i] += 10;
+        }
+    }
+}
+
+void mul(BigMeowInt a, BigMeowInt b, BigMeowInt result) {
+    clear(result);
+    
+    for (int i = 0; i < LEN - 1; i++) {
+        if (a[i] == 0) continue;
+        
+        for (int j = 0; j < LEN - 1 - i; j++) {
+            if (b[j] == 0) continue;
+            
+            result[i + j] += a[i] * b[j];
+        }
+    }
+    
+    for (int i = 0; i < LEN - 1; i++) {
+        if (result[i] >= 10) {
+            result[i + 1] += result[i] / 10;
+            result[i] %= 10;
+        }
+    }
+}
+
+bool greater_eq(BigMeowInt a, BigMeowInt b, int last_dg, int len) {
+    if (a[last_dg + len] != 0) return true;
+    for (int i = len - 1; i >= 0; i--) {
+        if (a[last_dg + i] > b[i]) return true;
+        if (a[last_dg + i] < b[i]) return false;
+    }
+    return true;
+}
+
+void div(BigMeowInt a, BigMeowInt b, BigMeowInt quotient, BigMeowInt remainder) {
+    clear(quotient);
+    clear(remainder);
+    
+    int la, lb;
+    for (la = LEN - 1; la > 0; la--)
+        if (a[la - 1] != 0) break;
+    for (lb = LEN - 1; lb > 0; lb--)
+        if (b[lb - 1] != 0) break;
+    if (lb == 0) {
+        puts("> <");
+        return;
+    }
+    for (int i = 0; i < la; i++) remainder[i] = a[i];
+    for (int i = la - lb; i >= 0; i--) {
+        while (greater_eq(remainder, b, i, lb)) {
+            for (int j = 0; j < lb; j++) {
+				if (i + j < LEN) {  // è¾¹ç•Œæ£€æŸ¥ TODO: Better soultion?
+                    remainder[i + j] -= b[j];
+                    if (remainder[i + j] < 0) {
+                        remainder[i + j + 1] -= 1;
+                        remainder[i + j] += 10;
+                    }
+			    }
+            }
+            if (i < LEN) quotient[i] += 1;
+        }
+    }
+}
+
+void printWelcomeMessage() {
+    for (int i = 1; i <= 20; i++) cout << " ";
+    cout << "æ¬¢è¿Žä½¿ç”¨é›¾æœˆå†™çš„ç¬¬ä¸€å°bugè¶…å¤šçš„è’Ÿè’»è®¡ç®—å™¨QAQ";
+    for (int i = 1; i <= 20; i++) cout << " ";
+    cout << '\n' << '\n';
+}
+
+void printMenu() {
+    cout << "è¯·é€‰æ‹©è¿ç®—ç±»åž‹ï¼š" << endl;
+    cout << "1. åŠ æ³•è¿ç®—" << endl;
+    cout << "2. å‡æ³•è¿ç®—" << endl;
+    cout << "3. ä¹˜æ³•è¿ç®—" << endl;
+    cout << "4. é™¤æ³•è¿ç®—" << endl;
+    cout << "è¯·è¾“å…¥é€‰é¡¹ (1-4): ";
+}
+
+int main() {
+    printWelcomeMessage();
+    printMenu();
+    
+    int choice;
+	
+	while (true) {
+        cin >> choice;
+        
+        if (choice >= 1 && choice <= 4) {
+            break; 
+        } else {
+            cout <<  "qaqåŠŸèƒ½è¿˜æœªå¼€å‘qaq" << endl;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        }
+    }
+    
+    switch (choice) {
+        case 1:
+            cout << "=== åŠ æ³•è¿ç®— ===" << endl;
+            cout << "è¯·è¾“å…¥ç¬¬ä¸€ä¸ªåŠ æ•°: ";
+            read(a);
+            cout << "è¯·è¾“å…¥ç¬¬äºŒä¸ªåŠ æ•°: ";
+            read(b);
+            add(a, b, c);
+            print(a);
+            cout << " + ";
+            print(b);
+            cout << " = ";
+            print(c);
+            cout << endl;
+            break;
+            
+        case 2:
+            cout << "=== å‡æ³•è¿ç®— ===" << endl;
+            cout << "è¯·è¾“å…¥è¢«å‡æ•°: ";
+            read(a);
+            cout << "è¯·è¾“å…¥å‡æ•°: ";
+            read(b);
+            sub(a, b, c);
+            print(a);
+            cout << " - ";
+            print(b);
+            cout << " = ";
+            print(c);
+            cout << endl;
+            break;
+            
+        case 3:
+            cout << "=== ä¹˜æ³•è¿ç®— ===" << endl;
+            cout << "è¯·è¾“å…¥ç¬¬ä¸€ä¸ªä¹˜æ•°: ";
+            read(a);
+            cout << "è¯·è¾“å…¥ç¬¬äºŒä¸ªä¹˜æ•°: ";
+            read(b);
+            mul(a, b, c);
+            print(a);
+            cout << " * ";
+            print(b);
+            cout << " = ";
+            print(c);
+            cout << endl;
+            break;
+            
+        case 4:
+            cout << "=== é™¤æ³•è¿ç®— ===" << endl;
+            cout << "è¯·è¾“å…¥è¢«é™¤æ•°: ";
+            read(a);
+            cout << "è¯·è¾“å…¥é™¤æ•°: ";
+            read(b);
+            div(a, b, c, d);
+            print(a);
+            cout << " / ";
+            print(b);
+            cout << " = ";
+            print(c);
+            cout << " ...... ";
+            print(d);
+            cout << endl;
+            break;
+    }
+    
+    cout << endl << "å¥½é«˜å…´æ¥ä½¿ç”¨è®¡ç®—å™¨ï¼å¥½è€¶ãƒ½(âœ¿ï¾Ÿâ–½ï¾Ÿ)ãƒŽ" << endl;
+    return 0;
 }
